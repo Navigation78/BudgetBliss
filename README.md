@@ -1,97 +1,120 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# BudgetBliss
 
-# Getting Started
+A mobile budgeting app for young Kenyan gig workers with irregular income. It
+reads M-Pesa transaction messages on the phone and turns them into transactions,
+budgets and insights, so users do not have to type anything in by hand.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+**Status: work in progress.** The app has been migrated to Expo and the Azure
+infrastructure is defined in Terraform. The backend is being ported from AWS to
+Azure, and SMS reading is the next major feature. See the roadmap below.
 
-## Step 1: Start Metro
+## The problem
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+Existing budgeting tools offer little customization, so they do not help gig
+workers manage irregular income. BudgetBliss aims to use cloud-based automation
+to track spending and adapt budgets to variable income.
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+## Planned features
 
-```sh
-# Using npm
-npm start
+- Automatic detection and parsing of M-Pesa SMS transactions (Android)
+- Budgets that adapt to irregular income
+- Automatic transaction categorization
+- Spending analytics and a dashboard
+- Daily tips and streaks
+- Offline support with background sync
 
-# OR using Yarn
-yarn start
+## Architecture
+
+```mermaid
+flowchart LR
+    A[M-Pesa SMS] --> B[Expo app on Android]
+    B --> C[Azure Functions API]
+    C --> D[(Cosmos DB)]
+    C --> E[Blob Storage]
+    F[Firebase Auth] --> B
+    F --> C
 ```
 
-## Step 2: Build and run your app
+The app parses messages on the device, stores them locally, and syncs them to a
+serverless backend. The backend verifies Firebase tokens and stores data in
+Cosmos DB.
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## Tech stack
 
-### Android
+| Area | Technology |
+|---|---|
+| Mobile | React Native with Expo (development builds), TypeScript and JavaScript |
+| Styling | Tailwind CSS |
+| Backend | Azure Functions (Flex Consumption), Node.js |
+| Database | Azure Cosmos DB (free tier) |
+| Storage | Azure Blob Storage |
+| Monitoring | Application Insights |
+| Authentication | Firebase Authentication |
+| Infrastructure as code | Terraform |
 
-```sh
-# Using npm
-npm run android
+## Repository structure
 
-# OR using Yarn
-yarn android
+```text
+backend/          Serverless API code (being ported from AWS to Azure)
+infrastructure/
+  terraform/      Azure infrastructure, defined in main.tf
+  AWS/            Original AWS setup, kept for reference
+mobile/           Expo app (screens, navigation, services)
+docs/decisions/   Why the project is built the way it is
 ```
 
-### iOS
+## Documentation
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+Design choices and their reasons are recorded in [docs/decisions](docs/decisions).
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+## Getting started
 
-```sh
-bundle install
+**Prerequisites:** Node.js 22 or newer, Git, an Android device, the Azure CLI,
+Terraform and Azure Functions Core Tools (the last three are only needed for
+the infrastructure and backend work).
+
+### Mobile app
+
+```bash
+cd mobile
+npm install
+npx expo start
 ```
 
-Then, and every time you update your native dependencies, run:
+SMS features need a custom development build. Expo Go cannot run them.
 
-```sh
-bundle exec pod install
+### Infrastructure
+
+```bash
+cd infrastructure/terraform
+
+# Create terraform.tfvars with your own subscription_id and alert_email
+# (this file is ignored by Git)
+az login
+terraform init
+terraform plan
+terraform apply
 ```
 
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
+The backend is not yet deployable on Azure. This section will grow as it is ported.
 
-```sh
-# Using npm
-npm run ios
+## Privacy and security
 
-# OR using Yarn
-yarn ios
-```
+- Only M-Pesa messages are processed. Other SMS content is never stored.
+- Secrets, Terraform state and private variables are excluded from Git.
+- Full message text should never be logged.
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+## Roadmap
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+- [x] Migrate the mobile app from bare React Native to Expo
+- [x] Define the Azure infrastructure in Terraform
+- [ ] Deploy the Azure infrastructure
+- [ ] Port the backend from AWS to Azure Functions, starting with transactions
+- [ ] Read and parse M-Pesa SMS messages on the device
+- [ ] Add Firebase Authentication
+- [ ] Add local storage, duplicate detection and background sync
+- [ ] Connect budgets, analytics and tips to real data
 
-## Step 3: Modify your app
+## License
 
-Now that you have successfully run the app, let's make changes!
-
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
-
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
-
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
-
-## Congratulations! :tada:
-
-You've successfully run and modified your React Native App. :partying_face:
-
-### Now what?
-
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
-
-# Troubleshooting
-
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
-
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+See the [LICENSE](LICENSE) file.
