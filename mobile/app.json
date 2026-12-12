@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "com.budgetbliss.finance",
+      "googleServicesFile": "./google-services.json",
       "permissions": [
         "android.permission.RECEIVE_SMS",
         "android.permission.READ_SMS"
@@ -26,6 +27,15 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e5d704c7-0c87-4eb6-b773-a047169d1132"
+      }
     }
   }
 }
