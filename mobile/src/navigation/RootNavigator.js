@@ -1,72 +1,47 @@
-import React from 'react';
-import { ActivityIndicator, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Button, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Home, PieChart, PlusCircle, Lightbulb, User } from 'lucide-react-native';
+import { getAuth, onAuthStateChanged, signOut } from '@react-native-firebase/auth';
+import LoginScreen from '../screens/auth/LoginScreen';
+import SignupScreen from '../screens/auth/SignupScreen';
+import ForgotPasswordScreen from '../screens/auth/ForgotPasswordScreen';
 
-import { useAuth } from '../context/AuthContext';
-import { colors } from '../theme';
-import LoginScreen from '../screens/LoginScreen';
-import SignupScreen from '../screens/SignupScreen';
-import HomeScreen from '../screens/HomeScreen';
-import AnalyticsScreen from '../screens/AnalyticsScreen';
-import CreateBudgetScreen from '../screens/CreateBudgetScreen';
-import TipsAndStreaksScreen from '../screens/TipsAndStreaksScreen';
-import ProfileScreen from '../screens/ProfileScreen';
+const Stack = createNativeStackNavigator();
+const center = { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 12 };
 
-const AuthStack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
-
-const TAB_ICONS = {
-  Home,
-  CreateBudget: PlusCircle,
-  Analytics: PieChart,
-  Tips: Lightbulb,
-  Profile: User,
-};
-
-function AuthNavigator() {
+// Temporary home screen until your real one is ready
+function Home() {
   return (
-    <AuthStack.Navigator screenOptions={{ headerShown: false }}>
-      <AuthStack.Screen name="Login" component={LoginScreen} />
-      <AuthStack.Screen name="Signup" component={SignupScreen} />
-    </AuthStack.Navigator>
-  );
-}
-
-function AppTabs() {
-  return (
-    <Tab.Navigator
-      screenOptions={({ route }) => ({
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: '#9ca3af',
-        tabBarIcon: ({ color, size }) => {
-          const Icon = TAB_ICONS[route.name];
-          return Icon ? <Icon color={color} size={size} /> : null;
-        },
-      })}
-    >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="CreateBudget" component={CreateBudgetScreen} options={{ title: 'Budget' }} />
-      <Tab.Screen name="Analytics" component={AnalyticsScreen} />
-      <Tab.Screen name="Tips" component={TipsAndStreaksScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
-    </Tab.Navigator>
+    <View style={center}>
+      <Text>Signed in as {getAuth().currentUser?.email}</Text>
+      <Button title="Sign out" onPress={() => signOut(getAuth())} />
+    </View>
   );
 }
 
 export default function RootNavigator() {
-  const { user, loading } = useAuth();
+  const [user, setUser] = useState(undefined); // undefined = still checking
 
-  if (loading) {
-    return (
-      <View className="flex-1 items-center justify-center bg-white">
-        <ActivityIndicator color={colors.primary} size="large" />
-      </View>
-    );
+  useEffect(() => onAuthStateChanged(getAuth(), setUser), []);
+
+  if (user === undefined) {
+    return <View style={center}><ActivityIndicator size="large" /></View>;
   }
 
-  return <NavigationContainer>{user ? <AppTabs /> : <AuthNavigator />}</NavigationContainer>;
-}
+  return (
+    <NavigationContainer>
+      <Stack.Navigator screenOptions={{ headerShown: false }}>
+        {user ? (
+          <Stack.Screen name="Home" component={Home} />
+        ) : (
+          <>
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Signup" component={SignupScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+          </>
+        )}
+      </Stack.Navigator>
+    </NavigationContainer>
+  );
+} 
