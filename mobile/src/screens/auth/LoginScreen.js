@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getAuth, signInWithEmailAndPassword } from '@react-native-firebase/auth';
-import styles from './styles';
-import errorMessage from './errors';
+import { styles, errorMessage, PasswordInput, GoogleButton } from './shared';
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState('');
@@ -17,7 +16,6 @@ export default function LoginScreen({ navigation }) {
     setMessage('');
     try {
       await signInWithEmailAndPassword(getAuth(), email.trim(), password);
-      // RootNavigator switches screens automatically
     } catch (e) {
       setMessage(errorMessage(e));
       setBusy(false);
@@ -29,12 +27,12 @@ export default function LoginScreen({ navigation }) {
       <Text style={styles.title}>BudgetBliss</Text>
       <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail}
         autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
-      <TextInput style={styles.input} placeholder="Password" value={password}
-        onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
+      <PasswordInput placeholder="Password" value={password} onChangeText={setPassword} />
       <Text style={styles.message}>{message}</Text>
       <Pressable style={styles.button} onPress={logIn} disabled={busy}>
         <Text style={styles.buttonText}>{busy ? 'Logging in…' : 'Log in'}</Text>
       </Pressable>
+      <GoogleButton onError={setMessage} />
       <Pressable onPress={() => navigation.navigate('ForgotPassword')}>
         <Text style={styles.link}>Forgot password?</Text>
       </Pressable>
