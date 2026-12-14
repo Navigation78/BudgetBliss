@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { getAuth, createUserWithEmailAndPassword } from '@react-native-firebase/auth';
-import styles from './styles';
-import errorMessage from './errors';
+import { styles, errorMessage, PasswordInput, PasswordChecklist, GoogleButton, isStrong } from './shared';
 
 export default function SignupScreen({ navigation }) {
   const [email, setEmail] = useState('');
@@ -13,7 +12,8 @@ export default function SignupScreen({ navigation }) {
   const [busy, setBusy] = useState(false);
 
   async function signUp() {
-    if (!email.trim() || !password) return setMessage('Enter your email and password.');
+    if (!email.trim()) return setMessage('Enter your email.');
+    if (!isStrong(password)) return setMessage('Your password needs all three ticks.');
     if (password !== confirm) return setMessage('Passwords do not match.');
     setBusy(true);
     setMessage('');
@@ -30,14 +30,14 @@ export default function SignupScreen({ navigation }) {
       <Text style={styles.title}>Create account</Text>
       <TextInput style={styles.input} placeholder="Email" value={email} onChangeText={setEmail}
         autoCapitalize="none" autoComplete="email" keyboardType="email-address" />
-      <TextInput style={styles.input} placeholder="Password" value={password}
-        onChangeText={setPassword} secureTextEntry autoCapitalize="none" />
-      <TextInput style={styles.input} placeholder="Confirm password" value={confirm}
-        onChangeText={setConfirm} secureTextEntry autoCapitalize="none" />
+      <PasswordInput placeholder="Password" value={password} onChangeText={setPassword} />
+      <PasswordChecklist password={password} />
+      <PasswordInput placeholder="Confirm password" value={confirm} onChangeText={setConfirm} />
       <Text style={styles.message}>{message}</Text>
       <Pressable style={styles.button} onPress={signUp} disabled={busy}>
         <Text style={styles.buttonText}>{busy ? 'Creating…' : 'Create account'}</Text>
       </Pressable>
+      <GoogleButton onError={setMessage} />
       <Pressable onPress={() => navigation.goBack()}>
         <Text style={styles.link}>Already have an account? Log in</Text>
       </Pressable>
